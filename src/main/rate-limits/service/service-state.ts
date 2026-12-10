@@ -1,6 +1,7 @@
 import type { BrowserWindow } from 'electron'
 import type { LocalAccountRuntimeTarget } from '../../../shared/agent-accounts/local-account-runtime'
 import type {
+  AlibabaTokenPlanRegion,
   AntigravityAccountUsage,
   InactiveAccountUsage,
   ProviderRateLimits,
@@ -20,6 +21,7 @@ import {
   type ClaudeOAuthUsageEnabledResolver,
   type ZcodePlanRateLimitConfig,
   type DeepSeekRateLimitConfig,
+  type AlibabaTokenPlanRateLimitConfig,
   type GeminiCliOAuthEnabledResolver,
   type SwitchAccountCheckEntry,
   DEFAULT_POLL_MS
@@ -49,7 +51,8 @@ export abstract class RateLimitServiceState {
     copilot: null,
     zcode: null,
     muse: null,
-    deepseek: null
+    deepseek: null,
+    alibabaTokenPlan: null
   }
   protected grokAuthConfigured = readGrokAuthSession().status === 'ok'
   // Async Keychain/desktop DB probing belongs in fetch cycles, never synchronous construction.
@@ -74,7 +77,8 @@ export abstract class RateLimitServiceState {
     copilot: 0,
     zcode: 0,
     muse: 0,
-    deepseek: 0
+    deepseek: 0,
+    'alibaba-token-plan': 0
   }
   // Failures increase activation backoff; success/unavailable resets it.
   protected activeFailureStreakByProvider: Record<ActiveRateLimitProvider, number> = {
@@ -90,7 +94,8 @@ export abstract class RateLimitServiceState {
     copilot: 0,
     zcode: 0,
     muse: 0,
-    deepseek: 0
+    deepseek: 0,
+    'alibaba-token-plan': 0
   }
   protected mainWindow: BrowserWindow | null = null
   /** Paired clients streaming usage (accounts.subscribe); headless hosts have no window to watch. */
@@ -142,6 +147,7 @@ export abstract class RateLimitServiceState {
   protected minimaxFetchGeneration = 0
   protected zcodeFetchGeneration = 0
   protected deepseekFetchGeneration = 0
+  protected alibabaTokenPlanFetchGeneration = 0
   protected antigravityFetchGeneration = 0
   protected antigravitySnapshotGeneration = 0
   protected antigravityUsageAbortController = new AbortController()
@@ -149,6 +155,7 @@ export abstract class RateLimitServiceState {
   protected lastMiniMaxConfigHash = ''
   protected lastZcodeConfigHash = ''
   protected lastDeepSeekConfigHash = ''
+  protected lastAlibabaTokenPlanConfigHash = ''
   protected codexHomePathResolver: CodexHomePathResolver | null = null
   protected codexFetchTarget: NormalizedCodexAccountSelectionTarget = {
     runtime: 'host',
@@ -173,6 +180,10 @@ export abstract class RateLimitServiceState {
   protected deepSeekConfigResolver:
     | (() => DeepSeekRateLimitConfig | Promise<DeepSeekRateLimitConfig>)
     | null = null
+  protected alibabaTokenPlanConfigResolver:
+    | (() => AlibabaTokenPlanRateLimitConfig | Promise<AlibabaTokenPlanRateLimitConfig>)
+    | null = null
+  protected alibabaTokenPlanRegionResolver: (() => AlibabaTokenPlanRegion) | null = null
   protected claudeOAuthUsageEnabledResolver: ClaudeOAuthUsageEnabledResolver | null = null
   protected readonly providerUsageGate = new ProviderUsageGate()
   protected readonly antigravityTargetUsageReads = new AntigravityTargetUsageCoordinator()

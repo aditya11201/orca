@@ -1071,7 +1071,8 @@
         "gitBlameToggleDescription": "Show the author and age of the cursor line. Click it to open the commit.",
         "antigravityToggleDescription": "Show Antigravity subscription usage for the active workspace.",
         "deepseekToggleDescription": "Show DeepSeek API prepaid balance.",
-        "copilotToggleDescription": "Show remaining AI credits for your GitHub Copilot CLI account."
+        "copilotToggleDescription": "Show remaining AI credits for your GitHub Copilot CLI account.",
+        "alibabaTokenPlanToggleDescription": "Show Alibaba Token Plan (QwenCloud) quota usage."
       },
       "menuBarIcon": {
         "description": "Keep an Orca shortcut and activity indicator in the macOS menu bar.",
@@ -6913,7 +6914,8 @@
             "claudeUseMultiKindTooltip_one": "Uses 1 of {{count}} reset",
             "claudeUseMultiKindTooltip_other": "Uses 1 of {{count}} resets",
             "claudeLimitResetsAvailable_one": "{{count}} reset available",
-            "claudeLimitResetsAvailable_other": "{{count}} resets available"
+            "claudeLimitResetsAvailable_other": "{{count}} resets available",
+            "alibabaTokenPlanUsageMenu": "Alibaba Token Plan Usage"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "Connect an account",
@@ -7145,7 +7147,10 @@
               }
             },
             "rateLimitResetsAvailable_one": "{{count}} reset available",
-            "rateLimitResetsAvailable_other": "{{count}} resets available"
+            "rateLimitResetsAvailable_other": "{{count}} resets available",
+            "alibaba": {
+              "credits": "Monthly credits"
+            }
           },
           "SshTargetStatusRow": {
             "sshHost": "SSH Host"
@@ -11998,6 +12003,17 @@
                 "aic": "aic",
                 "credits": "ai credits"
               }
+            },
+            "alibabaTokenPlan": {
+              "title": "Alibaba Token Plan",
+              "description": "Track your Alibaba Token Plan (QwenCloud / Bailian) quota usage in the status bar.",
+              "kw": {
+                "alibaba": "alibaba",
+                "qwen": "qwen",
+                "qwencloud": "qwencloud",
+                "bailian": "bailian",
+                "tokenPlan": "token plan"
+              }
             }
           }
         },
@@ -12295,7 +12311,11 @@
                 "github": "github",
                 "aic": "ai credits"
               }
-            }
+            },
+            "alibabaTokenPlanTitle": "Alibaba Token Plan usage",
+            "alibabaTokenPlanDescription": "Show your Alibaba Token Plan (QwenCloud) quota usage in the status bar.",
+            "alibaba": "alibaba",
+            "qwen": "qwen"
           }
         },
         "auto": {
@@ -16145,6 +16165,41 @@
           "staleUsage": "Last known usage — the latest refresh failed: {{reason}}",
           "usageLabel": "Usage",
           "noAllowance": "Copilot reported no AI credit allowance for this account."
+        },
+        "AlibabaTokenPlanAccountsSection": {
+          "usageTitle": "Current quota",
+          "usageDescription": "Live quota usage and monthly credits for your Alibaba Token Plan account.",
+          "stepOpen": "Open {{url}} in your browser and sign in.",
+          "stepDevTools": "Open DevTools.",
+          "stepNetwork": "Go to the Network tab and reload the page.",
+          "stepFilter": "Filter for api.json and select the tokenplan/personal/api/v2/usage request.",
+          "stepCopy": "Under Request Headers, copy the Cookie value.",
+          "stepSave": "Paste it here and click Save.",
+          "howToCopyTitle": "How to copy the cookie",
+          "howToCopyNote": "Stored encrypted on this host and sent only to the selected Alibaba Token Plan console endpoint.",
+          "justNow": "just now",
+          "title": "Alibaba Token Plan",
+          "subtitle": "Track your QwenCloud / Bailian Token Plan quota usage in the status bar.",
+          "cookieStored": "Session cookie saved",
+          "notConfigured": "No session cookie saved",
+          "storageHelp": "Encrypted on disk and sent only to the selected QwenCloud or Bailian console gateway.",
+          "refreshUsage": "Refresh usage",
+          "expiredBanner": "Your Alibaba Token Plan session cookie expired. Open the console, copy a fresh Cookie header, and click Replace.",
+          "regionTitle": "Region",
+          "regionDescription": "Choose International (QwenCloud ap-southeast-1) or China (Bailian cn-beijing).",
+          "regionIntl": "International — QwenCloud (ap-southeast-1)",
+          "regionCn": "China — Bailian (cn-beijing)",
+          "cookieTitle": "Console session cookie",
+          "cookieDescription": "Paste the Cookie request header from api.json (tokenplan/personal/api/v2/usage).",
+          "saved": "Saved",
+          "notSaved": "Not saved",
+          "cookiePlaceholder": "Paste the Cookie header from DevTools",
+          "replace": "Replace",
+          "save": "Save",
+          "forgetCookie": "Forget cookie",
+          "lastUpdated": "Last updated {{time}}",
+          "cookieSaved": "Alibaba Token Plan cookie saved.",
+          "cookieSaveFailed": "Alibaba Token Plan cookie update failed."
         }
       },
       "right": {

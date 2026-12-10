@@ -70,6 +70,7 @@ export type StatusBarItem =
   | 'zcode'
   | 'muse'
   | 'deepseek'
+  | 'alibaba-token-plan'
   | 'ssh'
   | 'resource-usage'
   | 'ports'

@@ -163,6 +163,8 @@ function getProviderLetter(provider: ProviderRateLimits['provider']): string {
       return 'S'
     case 'deepseek':
       return 'D'
+    case 'alibaba-token-plan':
+      return 'Q'
     case 'codex':
       return 'X'
   }

@@ -26,6 +26,7 @@ export type UsageProviderSettings = Pick<
   cursorAuthConfigured: boolean
   copilotAuthConfigured: boolean
   deepseekApiKeyConfigured?: boolean
+  alibabaTokenPlanCookieConfigured?: boolean
   // Derived in the status bar from PATH detection, saved accounts, or remote sign-out status.
   antigravityConfigured?: boolean
 }
@@ -44,6 +45,7 @@ type UsageProviderSnapshots = {
   zcode?: ProviderRateLimits | null
   muse?: ProviderRateLimits | null
   deepseek?: ProviderRateLimits | null
+  alibabaTokenPlan?: ProviderRateLimits | null
 }
 
 type UsageProviderId = ProviderRateLimits['provider']
@@ -82,6 +84,7 @@ export function hasUsageProviderSettings(
     settings?.copilotAuthConfigured === true ||
     settings?.zcodePlanApiKeyConfigured === true ||
     settings?.deepseekApiKeyConfigured === true ||
+    settings?.alibabaTokenPlanCookieConfigured === true ||
     settings?.antigravityConfigured === true
   )
 }
@@ -126,6 +129,9 @@ export function hasUsageProviderSettingsForProvider(
   if (providerId === 'deepseek') {
     return settings.deepseekApiKeyConfigured === true
   }
+  if (providerId === 'alibaba-token-plan') {
+    return settings.alibabaTokenPlanCookieConfigured === true
+  }
   if (providerId === 'antigravity') {
     return settings.antigravityConfigured === true
   }
@@ -137,7 +143,9 @@ export function createPendingProviderSnapshot(providerId: UsageProviderId): Prov
     provider: providerId,
     session: null,
     weekly: null,
-    ...(providerId === 'opencode-go' ? { monthly: null } : {}),
+    ...(providerId === 'opencode-go' || providerId === 'alibaba-token-plan'
+      ? { monthly: null }
+      : {}),
     // Bucket-backed providers need bucket-shaped pending skeletons to avoid layout changes on their first reading.
     ...(providerId === 'gemini' || providerId === 'cursor' || providerId === 'copilot'
       ? { buckets: [] }
@@ -201,6 +209,7 @@ export function buildStatusBarUsageSettings(options: {
     copilotAuthConfigured: rateLimits.copilotAuthConfigured,
     zcodePlanApiKeyConfigured: rateLimits.zcodePlanApiKeyConfigured,
     deepseekApiKeyConfigured: rateLimits.deepseekApiKeyConfigured,
+    alibabaTokenPlanCookieConfigured: rateLimits.alibabaTokenPlanCookieConfigured,
     antigravityConfigured: isAntigravityUsageConfigured({
       remoteOwned,
       isWslOwner: options.isWslOwner,
@@ -250,7 +259,9 @@ export function isUsageEmptyState(
       isProviderSnapshotPending(providers.antigravity)) ||
     (providers.zcode !== undefined && isProviderSnapshotPending(providers.zcode)) ||
     (providers.muse !== undefined && isProviderSnapshotPending(providers.muse)) ||
-    (providers.deepseek !== undefined && isProviderSnapshotPending(providers.deepseek))
+    (providers.deepseek !== undefined && isProviderSnapshotPending(providers.deepseek)) ||
+    (providers.alibabaTokenPlan !== undefined &&
+      isProviderSnapshotPending(providers.alibabaTokenPlan))
   ) {
     return false
   }
@@ -268,7 +279,8 @@ export function isUsageEmptyState(
     !isProviderConfigured(providers.copilot) &&
     !isProviderConfigured(providers.zcode) &&
     !isProviderConfigured(providers.muse) &&
-    !isProviderConfigured(providers.deepseek)
+    !isProviderConfigured(providers.deepseek) &&
+    !isProviderConfigured(providers.alibabaTokenPlan)
   )
 }
 
@@ -285,6 +297,7 @@ export function isAnyUsageProviderFetching(providers: UsageProviderSnapshots): b
     providers.copilot,
     providers.zcode,
     providers.muse,
-    providers.deepseek
+    providers.deepseek,
+    providers.alibabaTokenPlan
   ].some((provider) => provider?.status === 'fetching')
 }

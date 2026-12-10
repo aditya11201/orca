@@ -15,6 +15,7 @@ import type {
 import type { ZcodePlanCredentialsStatus } from '../../../shared/agent-accounts/usage-credentials/zcode-plan-sites'
 import type { MiniMaxCredentialsStatus } from '../../../shared/agent-accounts/usage-credentials/minimax-credentials-status'
 import type { DeepSeekCredentialsStatus } from '../../../shared/agent-accounts/usage-credentials/deepseek-credentials-status'
+import type { AlibabaTokenPlanCredentialsStatus } from '../../../shared/agent-accounts/usage-credentials/alibaba-token-plan-credentials-status'
 
 export type CodexAccountsApi = {
   list: () => Promise<CodexRateLimitAccountsState>
@@ -125,6 +126,12 @@ export type DeepSeekCredentialsApi = {
   getStatus: () => Promise<DeepSeekCredentialsStatus>
   saveApiKey: (key: string) => Promise<DeepSeekCredentialsStatus>
   clearApiKey: () => Promise<DeepSeekCredentialsStatus>
+}
+
+export type AlibabaTokenPlanCredentialsApi = {
+  getStatus: () => Promise<AlibabaTokenPlanCredentialsStatus>
+  saveCookie: (cookie: string) => Promise<AlibabaTokenPlanCredentialsStatus>
+  clearCookie: () => Promise<AlibabaTokenPlanCredentialsStatus>
 }
 
 export type CodexConfigSyncApi = {

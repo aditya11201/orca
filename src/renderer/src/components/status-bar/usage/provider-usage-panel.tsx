@@ -9,7 +9,13 @@ import {
 } from '../../../../../shared/agent-usage/display/grouped-usage-pool'
 import { validResetAt } from '../../../../../shared/agent-usage/rate-limits/rate-limit-reset-format'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
-import { ClaudeIcon, MiniMaxIcon, OpenAIIcon, OpenCodeGoIcon } from '../accounts/provider-icons'
+import {
+  AlibabaTokenPlanIcon,
+  ClaudeIcon,
+  MiniMaxIcon,
+  OpenAIIcon,
+  OpenCodeGoIcon
+} from '../accounts/provider-icons'
 import {
   formatResetCreditsAvailableLabel,
   type ResetCreditUnsupportedRuntime
@@ -109,6 +115,9 @@ export function ProviderIcon({
   }
   if (provider === 'deepseek') {
     return <AgentIcon agent="dsh" size={size} />
+  }
+  if (provider === 'alibaba-token-plan') {
+    return <AlibabaTokenPlanIcon size={size} />
   }
   const agent = AGENT_ICON_PROVIDERS.find((entry) => entry === provider)
   if (agent) {
@@ -231,6 +240,7 @@ export function ProviderPanel({
   usageSignInHint?: string
 }): React.JSX.Element {
   const t = useTranslate()
+  const intlLocale = useIntlLocale()
   const signInRequired = p?.status === 'error' && isCodexUsageSignInRequired(p)
   const windowSections = p && !signInRequired ? getWindowSections(p, t) : []
   const now = useResetCountdownClock(windowSections.map((section) => section.window?.resetsAt))
@@ -373,6 +383,15 @@ export function ProviderPanel({
         />
       ) : null}
 
+      {p.monthlyCredits ? (
+        <div className={`flex items-baseline justify-between gap-2 ${mutedClass}`}>
+          <span>{t('auto.components.status.bar.tooltip.alibaba.credits', 'Monthly credits')}</span>
+          <span className={`tabular-nums font-medium ${textClass}`}>
+            {`${Math.round(p.monthlyCredits.used).toLocaleString(intlLocale)} / ${Math.round(p.monthlyCredits.total).toLocaleString(intlLocale)}`}
+          </span>
+        </div>
+      ) : null}
+
       {p.prepaidBalance ? (
         <PrepaidBalanceDetails
           balance={p.prepaidBalance}
@@ -385,13 +404,15 @@ export function ProviderPanel({
       {p.error ? (
         <ProviderUsageErrorMessage
           label={
-            p.provider === 'deepseek' && p.usageMetadata?.failureKind === 'stale-token'
+            (p.provider === 'deepseek' || p.provider === 'alibaba-token-plan') &&
+            p.usageMetadata?.failureKind === 'stale-token'
               ? getProviderUsageStatusLabel(p, t)
               : undefined
           }
           message={
             formatKimiSessionExpired(p, t) ??
-            (p.provider === 'deepseek' && p.usageMetadata?.failureKind === 'stale-token'
+            ((p.provider === 'deepseek' || p.provider === 'alibaba-token-plan') &&
+            p.usageMetadata?.failureKind === 'stale-token'
               ? getProviderUsageErrorMessage(p, t)
               : p.error)
           }

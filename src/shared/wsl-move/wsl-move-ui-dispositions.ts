@@ -200,6 +200,7 @@ export const UI_STATE_GLOBAL_FIELDS = [
   'contextualToursSeenIds',
   'contextualToursAutoEligible',
   'osc52ClipboardDefaultOnNoticePending',
+  '_alibabaTokenPlanStatusBarDefaultAdded',
   '_antigravityStatusBarDefaultAdded',
   '_antigravityStatusBarDefaultRestored',
   '_cursorStatusBarDefaultAdded',

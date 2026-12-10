@@ -1,4 +1,5 @@
 import type {
+  AlibabaTokenPlanRegion,
   RateLimitWindow,
   ProviderRateLimits
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
@@ -14,12 +15,17 @@ import {
 } from '../../../shared/agent-usage/status-copy/usage-waiting-for-cli'
 import { RateLimitServiceFetchControl } from './service-fetch-control'
 import type { CopilotUsageHost } from './service-copilot-usage-fetch'
+import type { AlibabaTokenPlanCycleHost } from './service-alibaba-token-plan-usage-fetch'
+import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
 import {
   INDIVIDUALLY_REFRESHABLE_PROVIDERS,
   LONG_STALE_THRESHOLD_MS,
   MAX_ACTIVE_FAILURE_STREAK,
   STALE_THRESHOLD_MS,
-  type ActiveRateLimitProvider
+  toErrorMessage,
+  type ActiveRateLimitProvider,
+  type AlibabaTokenPlanRateLimitConfig,
+  type AlibabaTokenPlanResolvedConfig
 } from './service-types'
 
 export function hasUsageWindows(limits: ProviderRateLimits): boolean {
@@ -119,6 +125,8 @@ export abstract class RateLimitServiceResultPolicy extends RateLimitServiceFetch
     if (
       fresh.status === 'unavailable' ||
       (fresh.provider === 'claude' && fresh.usageMetadata?.failureKind === 'missing-credentials') ||
+      (fresh.provider === 'alibaba-token-plan' &&
+        fresh.usageMetadata?.failureKind === 'stale-token') ||
       isCodexUsageSignInRequired(fresh) ||
       isCodexUsageUnavailable(fresh)
     ) {
@@ -219,6 +227,64 @@ export abstract class RateLimitServiceResultPolicy extends RateLimitServiceFetch
       withFetchingStatus: (prev) => this.withFetchingStatus(prev, 'copilot'),
       applyStalePolicy: (fresh, prev) => this.applyStalePolicy(fresh, prev),
       trackFailureStreak: (reading) => this.trackActiveFailureStreak('copilot', reading)
+    }
+  }
+
+  setAlibabaTokenPlanConfigResolver(
+    resolver: () => AlibabaTokenPlanRateLimitConfig | Promise<AlibabaTokenPlanRateLimitConfig>
+  ): void {
+    this.alibabaTokenPlanConfigResolver = resolver
+  }
+
+  setAlibabaTokenPlanRegionResolver(resolver: () => AlibabaTokenPlanRegion): void {
+    this.alibabaTokenPlanRegionResolver = resolver
+  }
+
+  getAlibabaTokenPlanRegion(): AlibabaTokenPlanRegion {
+    return this.alibabaTokenPlanRegionResolver?.() ?? 'intl'
+  }
+
+  invalidateAlibabaTokenPlanCredentialState(): void {
+    this.providerUsageGate.clearSuspendedReading('alibaba-token-plan')
+    this.alibabaTokenPlanFetchGeneration += 1
+    const enabled = this.providerUsageGate.isEnabled('alibaba-token-plan', this.usageViewers > 0)
+    this.updateState({
+      ...this.state,
+      alibabaTokenPlan: enabled
+        ? this.withFetchingStatus(null, 'alibaba-token-plan')
+        : providerDisabledUsageSnapshot('alibaba-token-plan')
+    })
+  }
+
+  protected async resolveAlibabaTokenPlanConfig(): Promise<AlibabaTokenPlanResolvedConfig> {
+    const region = this.getAlibabaTokenPlanRegion()
+    try {
+      return {
+        config: (await this.alibabaTokenPlanConfigResolver?.()) ?? { cookie: '', region },
+        error: null
+      }
+    } catch (error) {
+      return { config: { cookie: '', region }, error: toErrorMessage(error) }
+    }
+  }
+
+  protected alibabaTokenPlanUsageHost(): AlibabaTokenPlanCycleHost {
+    return {
+      isEnabled: () =>
+        this.providerUsageGate.isEnabled('alibaba-token-plan', this.usageViewers > 0),
+      providerSignal: () => this.providerUsageGate.signal('alibaba-token-plan'),
+      resolveConfig: () => this.resolveAlibabaTokenPlanConfig(),
+      getGeneration: () => this.alibabaTokenPlanFetchGeneration,
+      getLastConfigHash: () => this.lastAlibabaTokenPlanConfigHash,
+      onConfigChanged: (nextHash) => {
+        this.lastAlibabaTokenPlanConfigHash = nextHash
+        this.alibabaTokenPlanFetchGeneration += 1
+      },
+      withFetchingStatus: (prev) => this.withFetchingStatus(prev, 'alibaba-token-plan'),
+      getCurrent: () => this.state.alibabaTokenPlan,
+      setCurrent: (alibabaTokenPlan) => this.updateState({ ...this.state, alibabaTokenPlan }),
+      applyStalePolicy: (fresh, prev) => this.applyStalePolicy(fresh, prev),
+      trackFailureStreak: (reading) => this.trackActiveFailureStreak('alibaba-token-plan', reading)
     }
   }
 }

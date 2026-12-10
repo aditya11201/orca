@@ -14,6 +14,13 @@ export type RateLimitWindow = {
 
 export type ProviderRateLimitStatus = 'idle' | 'fetching' | 'ok' | 'error' | 'unavailable'
 
+export type AlibabaTokenPlanRegion = 'intl' | 'cn'
+
+export type AlibabaTokenPlanCredits = {
+  used: number
+  total: number
+}
+
 type ExtraUsageBalanceBase = {
   enabled: boolean
   disabledReason: string | null
@@ -137,14 +144,16 @@ export type ProviderRateLimits = {
     | 'zcode'
     | 'muse'
     | 'deepseek'
+    | 'alibaba-token-plan'
   /** 5-hour session window, null if not available. */
   session: RateLimitWindow | null
   /** 7-day weekly window, null if not available. */
   weekly: RateLimitWindow | null
   /** Claude Fable 7-day weekly window, null if not available. */
   fableWeekly?: RateLimitWindow | null
-  /** 30-day monthly window (OpenCode Go, Grok unified billing, Cursor plan pools), null if not available. */
+  /** 30-day monthly window, null if not available. */
   monthly?: RateLimitWindow | null
+  monthlyCredits?: AlibabaTokenPlanCredits | null
   /** Overage / pay-as-you-go balance the plan spends into once its windows cap. */
   extraUsage?: ExtraUsageBalance | null
   /** Prepaid monetary account balance for providers without percentage windows (DeepSeek). */
@@ -259,6 +268,7 @@ export type RateLimitState = {
   zcode: ProviderRateLimits | null
   muse: ProviderRateLimits | null
   deepseek: ProviderRateLimits | null
+  alibabaTokenPlan: ProviderRateLimits | null
   /** Cookie is stored outside GlobalSettings; this durable flag keeps MiniMax visible across reloads/snapshot refreshes. */
   minimaxCookieConfigured: boolean
   /** Expose API-key presence only; main retains the secret. Combined with cookie presence, keeps MiniMax visible across reloads. */
@@ -275,6 +285,7 @@ export type RateLimitState = {
   zcodePlanApiKeyConfigured?: boolean
   /** Expose DeepSeek API key presence (saved or env) only; retain secret in main and keep DeepSeek visible across reloads. */
   deepseekApiKeyConfigured?: boolean
+  alibabaTokenPlanCookieConfigured?: boolean
   claudeTarget: RateLimitRuntimeTarget
   codexTarget: RateLimitRuntimeTarget
   antigravityTarget?: RateLimitRuntimeTarget

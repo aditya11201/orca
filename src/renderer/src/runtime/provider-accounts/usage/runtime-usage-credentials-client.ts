@@ -1,6 +1,7 @@
 import type { MiniMaxCredentialsStatus } from '../../../../../shared/agent-accounts/usage-credentials/minimax-credentials-status'
 import type { ZcodePlanCredentialsStatus } from '../../../../../shared/agent-accounts/usage-credentials/zcode-plan-sites'
 import type { DeepSeekCredentialsStatus } from '../../../../../shared/agent-accounts/usage-credentials/deepseek-credentials-status'
+import type { AlibabaTokenPlanCredentialsStatus } from '../../../../../shared/agent-accounts/usage-credentials/alibaba-token-plan-credentials-status'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { USAGE_CREDENTIALS_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/account-runtime-capabilities'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
@@ -140,5 +141,36 @@ export function callDeepSeekCredentials(
       return callHost(environmentId, 'accounts.deepseekSaveApiKey', { apiKey: value })
     case 'clearApiKey':
       return callHost(environmentId, 'accounts.deepseekClearApiKey')
+  }
+}
+
+export type AlibabaTokenPlanCredentialAction = 'getStatus' | 'saveCookie' | 'clearCookie'
+
+export function callAlibabaTokenPlanCredentials(
+  owner: RuntimeClientTarget,
+  action: AlibabaTokenPlanCredentialAction,
+  value = ''
+): Promise<AlibabaTokenPlanCredentialsStatus> {
+  if (owner.kind === 'local') {
+    const api = window.api.alibabaTokenPlanCredentials
+    switch (action) {
+      case 'getStatus':
+        return api.getStatus()
+      case 'saveCookie':
+        return api.saveCookie(value)
+      case 'clearCookie':
+        return api.clearCookie()
+    }
+  }
+  const { environmentId } = owner
+  switch (action) {
+    case 'getStatus':
+      return callHost(environmentId, 'accounts.alibabaTokenPlanCredentialsStatus')
+    case 'saveCookie':
+      return callHost(environmentId, 'accounts.alibabaTokenPlanSaveSessionCookie', {
+        cookie: value
+      })
+    case 'clearCookie':
+      return callHost(environmentId, 'accounts.alibabaTokenPlanClearSessionCookie')
   }
 }

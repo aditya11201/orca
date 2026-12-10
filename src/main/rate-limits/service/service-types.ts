@@ -1,4 +1,5 @@
 import type {
+  AlibabaTokenPlanRegion,
   ProviderRateLimits,
   UsageReadingAccount
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
@@ -95,6 +96,16 @@ export type DeepSeekResolvedConfig = {
   error: string | null
 }
 
+export type AlibabaTokenPlanRateLimitConfig = {
+  cookie: string
+  region: AlibabaTokenPlanRegion
+}
+
+export type AlibabaTokenPlanResolvedConfig = {
+  config: AlibabaTokenPlanRateLimitConfig
+  error: string | null
+}
+
 export type GeminiCliOAuthEnabledResolver = () => boolean
 export type ClaudeOAuthUsageEnabledResolver = () => boolean
 export type MuseUsageEnabledResolver = () => boolean
@@ -160,6 +171,7 @@ export type InternalRateLimitState = {
   zcode: ProviderRateLimits | null
   muse: ProviderRateLimits | null
   deepseek: ProviderRateLimits | null
+  alibabaTokenPlan: ProviderRateLimits | null
 }
 
 export function normalizePollingInterval(ms: number): number {

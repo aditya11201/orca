@@ -1,6 +1,7 @@
 import React from 'react'
 import { OpenCodeIcon } from '@/components/agent/icons/agent-icon-glyphs'
 import minimaxIconUrl from '../../../../../../resources/minimax-icon.svg?url'
+import qwenCodeIconUrl from '../../../../../shared/agent-icons/qwen-code.png?url'
 
 export function OpenAIIcon({
   size = 14,
@@ -41,6 +42,20 @@ export function MiniMaxIcon({ size = 14 }: { size?: number }): React.JSX.Element
 
 export function OpenCodeGoIcon({ size = 14 }: { size?: number }): React.JSX.Element {
   return <OpenCodeIcon size={size} />
+}
+
+export function AlibabaTokenPlanIcon({ size = 14 }: { size?: number }): React.JSX.Element {
+  return (
+    <img
+      src={qwenCodeIconUrl}
+      alt=""
+      aria-hidden="true"
+      width={size}
+      height={size}
+      className="block shrink-0 rounded-[2px]"
+      style={{ width: size, height: size }}
+    />
+  )
 }
 
 export function ClaudeIcon({

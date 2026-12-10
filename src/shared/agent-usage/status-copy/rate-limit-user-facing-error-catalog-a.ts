@@ -69,6 +69,11 @@ export const KNOWN_RATE_LIMIT_ERRORS_A: RateLimitKnownError[] = [
     fallback: 'MiniMax session cookie could not be decrypted'
   },
   {
+    test: 'Alibaba Token Plan session expired. Replace the cookie in Settings.',
+    key: 'auto.lib.rateLimits.errors.alibabaTokenPlanSessionExpired',
+    fallback: 'Alibaba Token Plan session expired. Replace the cookie in Settings.'
+  },
+  {
     test: 'Not signed in to Kimi Code',
     key: 'auto.lib.rateLimits.errors.kimiNotSignedIn',
     fallback: 'Not signed in to Kimi Code'

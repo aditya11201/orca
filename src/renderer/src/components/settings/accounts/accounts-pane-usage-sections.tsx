@@ -3,7 +3,9 @@ import type { FeatureInteractionId } from '../../../../../shared/feature-educati
 import { matchesSettingsSearch } from '../search/settings-search'
 import { getAccountsCopilotSearchEntries } from './accounts-copilot-search'
 import { getAccountsDeepSeekBalanceRowSearchEntry } from './accounts-deepseek-search'
+import { getAccountsAlibabaTokenPlanUsageRowSearchEntry } from './accounts-alibaba-token-plan-search'
 import {
+  getAccountsAlibabaTokenPlanSearchEntries,
   getAccountsCursorSearchEntries,
   getAccountsDeepSeekSearchEntries,
   getAccountsMiniMaxSearchEntries,
@@ -11,6 +13,7 @@ import {
 } from './accounts-search'
 import { CopilotAccountsSection } from './providers/CopilotAccountsSection'
 import { CursorAccountsSection } from './providers/CursorAccountsSection'
+import { AlibabaTokenPlanAccountsSection } from './usage/AlibabaTokenPlanAccountsSection'
 import { DeepSeekAccountsSection } from './usage/DeepSeekAccountsSection'
 import { MiniMaxAccountsSection } from './usage/MiniMaxAccountsSection'
 import { ZcodePlanAccountsSection } from './usage/ZcodePlanAccountsSection'
@@ -28,6 +31,7 @@ export function renderAccountsUsageSections(options: {
   usageHostSettings: UsageHostSettingsModel
   miniMaxRateLimits: RateLimitState['minimax']
   deepSeekRateLimits: RateLimitState['deepseek']
+  alibabaTokenPlanRateLimits: RateLimitState['alibabaTokenPlan']
   recordFeatureInteraction: (feature: FeatureInteractionId) => void
 }): (React.JSX.Element | null)[] {
   const {
@@ -40,6 +44,7 @@ export function renderAccountsUsageSections(options: {
     usageHostSettings,
     miniMaxRateLimits,
     deepSeekRateLimits,
+    alibabaTokenPlanRateLimits,
     recordFeatureInteraction
   } = options
 
@@ -76,6 +81,18 @@ export function renderAccountsUsageSections(options: {
         host={usageCredentialHost}
         hostNamed={usageCredentialHostNamed}
         deepseekRateLimits={deepSeekRateLimits}
+      />
+    ) : null,
+    matchesSettingsSearch(searchQuery, [
+      ...getAccountsAlibabaTokenPlanSearchEntries(),
+      getAccountsAlibabaTokenPlanUsageRowSearchEntry()
+    ]) ? (
+      <AlibabaTokenPlanAccountsSection
+        key={`alibaba-token-plan:${accountOwnerKey}`}
+        host={usageCredentialHost}
+        usageSettings={usageHostSettings}
+        alibabaTokenPlanRateLimits={alibabaTokenPlanRateLimits}
+        recordFeatureInteraction={recordFeatureInteraction}
       />
     ) : null
   ]

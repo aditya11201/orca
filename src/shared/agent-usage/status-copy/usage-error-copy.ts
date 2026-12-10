@@ -157,9 +157,11 @@ export function getProviderUsageStatusLabel(
   if (isCodexUsageSignInRequired(p)) {
     return t('accounts.codex.usageSignInLabel', 'Signed out')
   }
-  // MiniMax and DeepSeek signal invalid/expired keys; generic refresh-failure copy is misleading.
+  // MiniMax, DeepSeek, and Alibaba Token Plan signal invalid/expired credentials; generic refresh-failure copy is misleading.
   if (
-    (p.provider === 'minimax' || p.provider === 'deepseek') &&
+    (p.provider === 'minimax' ||
+      p.provider === 'deepseek' ||
+      p.provider === 'alibaba-token-plan') &&
     p.usageMetadata?.failureKind === 'stale-token'
   ) {
     return t('auto.components.status.bar.tooltip.minimax.expired.label', 'Sign-in expired')

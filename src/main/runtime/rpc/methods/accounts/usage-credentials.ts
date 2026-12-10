@@ -23,6 +23,11 @@ import {
   getDeepSeekCredentialsStatus,
   saveDeepSeekApiKeyCredential
 } from '../../../../deepseek/deepseek-credential-commands'
+import {
+  clearAlibabaTokenPlanSessionCookie,
+  getAlibabaTokenPlanCredentialsStatus,
+  saveAlibabaTokenPlanSessionCookie
+} from '../../../../alibaba-token-plan/alibaba-token-plan-credential-commands'
 
 // Host pollers own these keys; replies expose presence/protection only. Hosts without pollers refuse calls (including WSL).
 // Never overwrite keys sealed by another Orca app; forgetting them is allowed.
@@ -139,6 +144,36 @@ export const USAGE_CREDENTIAL_METHODS = [
     handler: async (_, { runtime }) => {
       const rateLimits = runtime.requireUsageRateLimits()
       return clearDeepSeekApiKeyCredential(rateLimits)
+    }
+  }),
+  defineMethod({
+    name: 'accounts.alibabaTokenPlanCredentialsStatus',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: null,
+    handler: async (_, { runtime }) => {
+      const rateLimits = runtime.requireUsageRateLimits()
+      return getAlibabaTokenPlanCredentialsStatus(rateLimits)
+    }
+  }),
+  defineMethod({
+    name: 'accounts.alibabaTokenPlanSaveSessionCookie',
+    permission: 'accounts-admin',
+    share: 'not-shared',
+    params: UsageCredentialSessionCookieParams,
+    handler: async ({ cookie }, { runtime }) => {
+      const rateLimits = runtime.requireUsageRateLimits()
+      return saveAlibabaTokenPlanSessionCookie(rateLimits, cookie)
+    }
+  }),
+  defineMethod({
+    name: 'accounts.alibabaTokenPlanClearSessionCookie',
+    permission: 'accounts-admin',
+    share: 'not-shared',
+    params: null,
+    handler: async (_, { runtime }) => {
+      const rateLimits = runtime.requireUsageRateLimits()
+      return clearAlibabaTokenPlanSessionCookie(rateLimits)
     }
   })
 ] as const

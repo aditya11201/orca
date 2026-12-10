@@ -178,6 +178,15 @@ export function createProviderAccountServices(
         )
       })
     }
+    if ('alibabaTokenPlanEndpoint' in updates) {
+      rateLimits.invalidateAlibabaTokenPlanCredentialState()
+      void rateLimits.refresh().catch((error: unknown) => {
+        console.warn(
+          '[rate-limits] Failed to refresh Alibaba Token Plan usage after a settings change:',
+          error
+        )
+      })
+    }
   })
   rateLimits.setClaudeAuthPreparationResolver((target) =>
     claudeRuntimeAuth.prepareForRateLimitFetch(target)
@@ -232,6 +241,17 @@ export function createProviderAccountServices(
     const { readDeepSeekApiKey } = await import('../../deepseek/deepseek-api-key-store')
     const resolved = await readDeepSeekApiKey()
     return { apiKey: resolved.apiKey ?? '', source: resolved.source }
+  })
+  rateLimits.setAlibabaTokenPlanRegionResolver(
+    () => store.getSettings().alibabaTokenPlanEndpoint ?? 'intl'
+  )
+  rateLimits.setAlibabaTokenPlanConfigResolver(async () => {
+    const { readAlibabaTokenPlanCookie } =
+      await import('../../alibaba-token-plan/alibaba-token-plan-cookie-store')
+    return {
+      cookie: (await readAlibabaTokenPlanCookie()) ?? '',
+      region: store.getSettings().alibabaTokenPlanEndpoint ?? 'intl'
+    }
   })
   rateLimits.setGeminiCliOAuthEnabledResolver(() => store.getSettings().geminiCliOAuthEnabled)
   rateLimits.setClaudeOAuthUsageEnabledResolver(() => store.getSettings().claudeOAuthUsageEnabled)

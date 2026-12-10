@@ -108,6 +108,10 @@ export function normalizeLoadedGlobalSettings(
     ),
     defaultTuiAgent: normalizeDefaultTuiAgent(parsed.settings?.defaultTuiAgent),
     defaultWorktreeHostId: normalizeDefaultWorktreeHostId(parsed.settings?.defaultWorktreeHostId),
+    alibabaTokenPlanEndpoint:
+      parsed.settings?.alibabaTokenPlanEndpoint === 'cn'
+        ? 'cn'
+        : defaults.settings.alibabaTokenPlanEndpoint,
     agentDefaultSurface: normalizeAgentDefaultSurface(parsed.settings?.agentDefaultSurface),
     nativeChatAppearance: normalizeNativeChatAppearanceSettings(
       parsed.settings?.nativeChatAppearance

@@ -124,6 +124,11 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
   const visibleZcode = getVisibleUsageProvider('zcode', rateLimits.zcode, usageSettings)
   const visibleMuse = getVisibleUsageProvider('muse', rateLimits.muse, usageSettings)
   const visibleDeepSeek = getVisibleUsageProvider('deepseek', rateLimits.deepseek, usageSettings)
+  const visibleAlibabaTokenPlan = getVisibleUsageProvider(
+    'alibaba-token-plan',
+    rateLimits.alibabaTokenPlan,
+    usageSettings
+  )
   const showCliProvider = (
     id: 'claude' | 'codex' | 'gemini' | 'kimi' | 'grok' | 'muse',
     visible: ProviderRateLimits | null
@@ -157,6 +162,8 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
   const showMuse = showCliProvider('muse', visibleMuse)
   // DeepSeek balance uses an API key (saved or env) without requiring an installed CLI.
   const showDeepSeek = visibleDeepSeek !== null && statusBarItems.includes('deepseek')
+  const showAlibabaTokenPlan =
+    visibleAlibabaTokenPlan !== null && statusBarItems.includes('alibaba-token-plan')
   // OpenCode Go usage can use web credentials independently of CLI detection.
   const visibleOpencodeGo = getVisibleUsageProvider(
     'opencode-go',
@@ -185,7 +192,8 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
       showCopilot ? visibleCopilot : null,
       showZcode ? visibleZcode : null,
       showMuse ? visibleMuse : null,
-      showDeepSeek ? visibleDeepSeek : null
+      showDeepSeek ? visibleDeepSeek : null,
+      showAlibabaTokenPlan ? visibleAlibabaTokenPlan : null
     ].filter((p): p is ProviderRateLimits => p !== null)
   )
   const hasVisibleUsageMeters = rosterProviders.length > 0

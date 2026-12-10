@@ -49,6 +49,12 @@ const DEEPSEEK_CREDENTIALS_CHANNELS = [
   'deepseekCredentials:clearApiKey'
 ] as const
 
+const ALIBABA_TOKEN_PLAN_CREDENTIALS_CHANNELS = [
+  'alibabaTokenPlanCredentials:getStatus',
+  'alibabaTokenPlanCredentials:saveCookie',
+  'alibabaTokenPlanCredentials:clearCookie'
+] as const
+
 const GROK_ACCOUNT_CHANNELS = ['grokAccounts:getStatus'] as const
 
 const CURSOR_ACCOUNT_CHANNELS = ['cursorAccounts:getStatus'] as const
@@ -97,6 +103,12 @@ export function registerLazyAccountAndDiagnosticIpcHandlers(rateLimits: RateLimi
   registerLazyIpcHandleGroup(DEEPSEEK_CREDENTIALS_CHANNELS, async (ipc) => {
     const { registerDeepSeekCredentialsHandlers } = await import('../accounts/deepseek-credentials')
     registerDeepSeekCredentialsHandlers(rateLimits, ipc)
+  })
+
+  registerLazyIpcHandleGroup(ALIBABA_TOKEN_PLAN_CREDENTIALS_CHANNELS, async (ipc) => {
+    const { registerAlibabaTokenPlanCredentialsHandlers } =
+      await import('../accounts/alibaba-token-plan-credentials')
+    registerAlibabaTokenPlanCredentialsHandlers(rateLimits, ipc)
   })
 
   registerLazyIpcHandleGroup(GROK_ACCOUNT_CHANNELS, async (ipc) => {

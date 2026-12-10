@@ -16,7 +16,13 @@ import { shouldShowPluginsStatusSegment } from '@/components/app-rail/plugins-ra
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { useAppStore } from '@/store/index'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
-import { ClaudeIcon, MiniMaxIcon, OpenAIIcon, OpenCodeGoIcon } from '../accounts/provider-icons'
+import {
+  AlibabaTokenPlanIcon,
+  ClaudeIcon,
+  MiniMaxIcon,
+  OpenAIIcon,
+  OpenCodeGoIcon
+} from '../accounts/provider-icons'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   isAntigravityStatusBarItemAvailable,
@@ -210,6 +216,19 @@ export function StatusBarVisibilityMenu({
         >
           <AgentIcon agent="dsh" size={14} />
           {t('auto.components.status.bar.StatusBar.deepseekUsageMenu', 'DeepSeek Balance')}
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem
+          checked={statusBarItems.includes('alibaba-token-plan')}
+          onCheckedChange={() => {
+            recordFeatureInteraction('usage-tracking')
+            toggleStatusBarItem('alibaba-token-plan')
+          }}
+        >
+          <AlibabaTokenPlanIcon size={14} />
+          {t(
+            'auto.components.status.bar.StatusBar.alibabaTokenPlanUsageMenu',
+            'Alibaba Token Plan Usage'
+          )}
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem
           checked={statusBarItems.includes('ssh')}

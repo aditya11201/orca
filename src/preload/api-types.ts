@@ -1,4 +1,5 @@
 import type {
+  AlibabaTokenPlanCredentialsApi,
   AntigravityAccountsApi,
   ClaudeAccountsApi,
   CodexAccountsApi,
@@ -199,6 +200,7 @@ export type PreloadApi = {
   minimaxCredentials: MinimaxCredentialsApi
   zcodePlanCredentials: ZcodePlanCredentialsApi
   deepseekCredentials: DeepSeekCredentialsApi
+  alibabaTokenPlanCredentials: AlibabaTokenPlanCredentialsApi
   grokAccounts: GrokAccountsApi
   cursorAccounts: CursorAccountsApi
   copilotAccounts: CopilotAccountsApi
